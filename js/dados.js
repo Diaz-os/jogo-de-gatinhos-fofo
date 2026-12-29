@@ -1,0 +1,85 @@
+'use strict';
+/* Fases, falas e personagens. Mapa = lista de blocos:
+ fN chão | uN/dN sobe/desce | gN buraco | iN chão com sorvetes | p plataforma | q duas plataformas
+ e inimigo | s/S espinhos | m plataforma móvel | k plataformas que caem | j mola | b guizo | c descanso
+ h prensa | vN conversa N | xN evento N */
+const GATOS={
+ mimi:{nome:'Mimi',pelo:'#fff3e2',mancha:'#f6a65c',laco:'#ff5c93',olho:'#3f9a78'},
+ pipoca:{nome:'Pipoca',pelo:'#ffe48a',mancha:'#fff8dc',laco:'#e8483f',olho:'#6b4a22'},
+ nina:{nome:'Nina',pelo:'#ffffff',mancha:'#ffc2d8',laco:'#a06be0',olho:'#3a78c9'},
+ tobias:{nome:'Tobias',pelo:'#a9b4c8',mancha:'#7f8ba5',laco:'#35a7c4',olho:'#b5761a'},
+ amora:{nome:'Amora',pelo:'#7d5a94',mancha:'#b79acb',laco:'#ffd447',olho:'#5da83c'},
+ feijao:{nome:'Feijão',pelo:'#7a4a32',mancha:'#d9a679',laco:'#58b368',olho:'#3b5f2a'}
+};
+const AMIGOS=['pipoca','nina','tobias','amora','feijao'];
+const FASES=[
+{nome:'Jardim de Baunilha',h:0,cor:['#8fdcff','#fff3c9','#ffd9e8','#ffb9d3','#fff8e6','#f2b880','#ff7fae'],
+ mapa:'f6 i5 v0 p i4 g2 f4 e c p u1 i4 g3 f4 e d1 q f3',
+ ini:[['s','Bom dia, Mimi! Eu sou o Seu Geladinho, o sorveteiro mais feliz do mundo!'],['s','Junta uns sorvetinhos pra mim e leva até o carrinho lá no fim? Você pula duas vezes no ar, sabia?'],['mimi','Miau! (Isso quer dizer SIM!)']],
+ npc:[{g:'pipoca',t:[['pipoca','Oi, Mimi! Se vir uma jujuba brava, pula em cima dela! Boing!']]}],
+ fim:[['s','Que gatinha prestativa! Toma um cafuné.']],sabor:'Baunilha com Estrelinhas',nota:'Feito com muito amor!'},
+{nome:'Colinas de Morango',h:0,cor:['#ffc4dd','#fff1e0','#ffa6c6','#ff86ad','#ffe3ee','#e8668f','#fff27a'],
+ mapa:'f6 i4 u1 p e g3 f3 v0 j u1 i4 s c g3 f3 e q d2 i4 S p e f3',
+ ini:[['s','Hoje é dia de morango! Cuidado com os cones pontudos, eles fazem dodói.']],
+ npc:[{g:'nina',t:[['nina','O Seu Geladinho deu um guizo pra cada um de nós. Assim ele sempre sabe onde a gente está!'],['mimi','Que carinhoso!']]}],
+ fim:[['s','Cheirosinha, cheirosinha. Amanhã tem mais!']],sabor:'Morango com Abraço',nota:'Uma colherada, um sorriso.'},
+{nome:'Praia de Menta',h:0,cor:['#58cfe0','#e2fff0','#9cecd4','#63d6b8','#e5fff5','#46b99a','#ff8f6b'],
+ mapa:'f6 i4 m f4 v0 e p g3 f4 c k f3 j e u2 i4 g3 f3 m f3 q e f3',
+ ini:[['s','Olha o mar de menta! Algumas pedrinhas balançam, outras caem. Não fica parada!']],
+ npc:[{g:'tobias',t:[['tobias','Já reparou que ninguém aqui lembra de antes do sorvete?'],['tobias','Hihi! Deve ser porque é tão gostoso!']]}],
+ fim:[['s','Você está ficando fortinha! Deixa eu ver... quase quatro quilinhos!']],sabor:'Menta do Mar',nota:'Refrescante até o ossinho!'},
+{nome:'Nuvens de Algodão-Doce',h:.02,cor:['#b9a5ff','#ffe1f5','#e3c8ff','#ffc0ea','#ffffff','#d9a5ee','#ffe36b'],
+ mapa:'f6 i4 k f3 j u1 m f3 e c v0 q g3 f3 k f3 e S i5 d1 p m f4 e f3',
+ ini:[['s','O dia mais lindo de todos! Tem piquenique com todo mundo nas nuvens!']],
+ npc:[{g:'todos',t:[['pipoca','Mimi chegou! Agora estamos todos!'],['amora','Vamos ficar juntinhos pra sempre?'],['feijao','Pra sempre, pra sempre!'],['mimi','Pra sempre! Miau!']]}],
+ fim:[['s','Que foto linda vocês seis fizeram. Vou guardar.'],['s','O Pipoca vai me ajudar no caminhão hoje. Diz tchau pro Pipoca!']],sabor:'Algodão-Doce',nota:'O último dia de sol é o mais doce.'},
+{nome:'Parque do Sorvete',h:.14,cor:['#93cfe6','#ffeccb','#f7c4d2','#ef9fb9','#fff5e0','#dba070','#e86f94'],
+ mapa:'f6 i4 p e x0 f4 v0 g3 f3 b c s i5 e x1 m f4 j u1 S i4 k f3 e p x2 f4',ev:['cartaz','mudo','vulto'],
+ ini:[['s','Sabor novo hoje, Mimi! Todo mundo vai amar.'],['mimi','Cadê o Pipoca?'],['s','Quem?']],
+ npc:[{g:'nina',t:[['nina','O Pipoca não voltou pra casa. O pote dele ainda está cheio.'],['nina','O guizo dele está tocando por aí... mas ele não está junto.']]}],
+ fim:[['s','Nossa, quanto sorvete! Prova o novo, prova!'],['mimi','(Tem gosto de... casa.)']],sabor:'Pipoca',nota:'Edição limitada.'},
+{nome:'Vale do Caramelo',h:.3,cor:['#e98f62','#ffd59a','#d28860','#b86a4c','#f7dba8','#9a5a34','#c94f4f'],
+ mapa:'f6 i4 e u1 g3 f4 x0 v0 S p c m f3 e x1 b s i4 k f3 e d1 q x2 f3 j e f3',ev:['vulto','piscar','solOlha'],
+ ini:[['s','Por que essa carinha? Gatinho triste fica com a carne dura.'],['s','Com a CARA dura! Eu disse cara. Hihi.']],
+ npc:[{g:'tobias',t:[['tobias','A Nina entrou no caminhão ontem. Eu ouvi ela. Depois eu não ouvi mais.'],['tobias','Mimi... faz quanto tempo que é a mesma tarde?']]}],
+ fim:[['s','Pontual como sempre. Você é a minha favorita.'],['s','É por isso que você está ficando por último.']],sabor:'Nina',nota:'Cremosinho. Pode conter pedacinhos.'},
+{nome:'Bosque de Chocolate',h:.48,cor:['#4a3d58','#b07a6a','#4b3340','#352430','#b89a86','#4d3328','#a03a4a'],
+ mapa:'f6 i4 e x0 g3 f4 k f3 S x1 b c f3 e u1 i4 m f4 v0 f3 e s p x2 g3 f3 e q f4',ev:['cartaz','vulto','piscar'],
+ ini:[['s','Está escurecendo mais cedo. Não olha pras árvores.'],['mimi','Eu quero ir pra casa.'],['s','Que casa, meu bem?']],
+ npc:[{g:'tobias',vira:true,t:[['mimi','Tobias? Por que você está de costas?'],['tobias','ele disse que eu não ia mais precisar dele'],['mimi','De quem?'],['tobias','do rosto']]}],
+ fim:[['s','Você viu alguma coisa no bosque?'],['mimi','...'],['s','Boa menina.']],sabor:'Tobias',nota:'Três quilos e duzentos.'},
+{nome:'Cidade Derretida',h:.64,cor:['#2b2a33','#7d5a55','#3b2e33','#241b20','#94766f','#3a2526','#7c1f26'],
+ mapa:'f6 e i4 g3 f3 x0 k f3 S v0 c e b m f4 x1 s e u1 i4 g4 f4 h p e x2 d1 k f3 S q f4',ev:['cartaz','piscar','cara'],
+ ini:[['s','Come. Come. Come. Come.'],['mimi','Tem um pelo no sorvete.'],['s','É seu?']],
+ npc:[{g:'amora',t:[['amora','Não come mais, Mimi. Por favor. Eu achei uma unha na colher.'],['amora','Isso aqui não é um lugar. É o que a cabeça da gente inventa quando o frio chega.'],['amora','Quando ouvir a musiquinha do caminhão, CORRE.']]}],
+ fim:[['s','A Amora falou com você.'],['s','Ela não vai mais falar.']],sabor:'Amora',nota:'Não é a fruta.'},
+{nome:'A Musiquinha',h:.78,cor:['#0d0b14','#3a1a20','#1a1218','#110b10','#5d4648','#221416','#8a1414'],caca:true,
+ mapa:'f16 g3 f5 s i4 p g3 f6 u1 f4 k f4 S f3 c f3 g3 f5 q s f4 d1 g3 f4 k f3 c i5 S f3 g4 f5 u2 f4 g3 f8',
+ ini:[['feijao','MIMI! ELE LIGOU O MOTOR!'],['feijao','NÃO PARA DE CORRER!']],npc:[],
+ fim:[['mimi','Feijão? Feijão, a gente conseguiu!'],['mimi','...Feijão?']],sabor:'Feijão',nota:'Ele correu menos que você.'},
+{nome:'A Fábrica',h:.9,cor:['#120808','#4a1512','#260d0c','#180808','#6b5a52','#2a1614','#a01818'],
+ mapa:'f6 x0 h i4 e S g3 f3 h v0 c k f3 e h b s m f4 x1 h h i4 e g4 f3 S c k f3 h e x2 p h f4',ev:['potes','cara','piscar'],
+ ini:[['s','Você sempre quis saber como é feito.'],['s','Limpa as patinhas antes de entrar.']],
+ npc:[{g:'feijao',vira:true,t:[['feijao','dói só no começo'],['feijao','depois fica quentinho'],['mimi','Feijão, cadê o resto de você?']]}],
+ fim:[['s','Nada se perde, Mimi. Os ossos viram gelatina. O resto vira segunda-feira.']],sabor:'______',nota:'Reservado. Etiqueta já impressa.'},
+{nome:'Câmara Fria',h:.96,cor:['#05080c','#15222c','#0e171e','#0a1116','#8296a0','#1a262d','#6d1f24'],escuro:true,vigia:true,
+ mapa:'f8 i4 g3 f4 e s c m f4 S i4 x0 f9 k f3 p e g3 f4 c u1 q s f3 m f4 x1 e i4 d1 S f6',ev:['potes','piscar'],
+ ini:[['mimi','Está tão frio. Não sinto as patas.'],['mimi','Ele está aqui dentro. Quando ele olhar, eu NÃO posso me mexer.']],npc:[],
+ fim:[['s','Shhh. Já está acabando.'],['s','Deita um pouquinho. Está quentinho, não está?'],['mimi','Não. Eu quero ver. Eu quero ver de verdade.']],sabor:'Mimi',nota:'Validade: hoje.'},
+{nome:'−18 °C',h:1,cor:['#d8d6d0','#bcbab4','#999','#777','#333','#eee','#7a0f0f'],real:true,
+ mapa:'f9 v0 f7 v1 f7 v2 f7 v3 f7 v4 f7 v5 f6',
+ ini:[['','Não tem jardim. Não tem nuvem. Tem um freezer nos fundos de uma sorveteria, e uma gata de rua com dois quilos.']],
+ npc:[
+ {g:'pipoca',saco:true,t:[['','Um saco plástico. Uma etiqueta escrita à mão: "PIPOCA". Ele já gostava de colo.']]},
+ {g:'nina',saco:true,t:[['','"NINA". Alguém ainda procura por ela. O cartaz está no poste da frente. Ele mesmo ajudou a colar.']]},
+ {g:'tobias',saco:true,t:[['','"TOBIAS". Morreu encostado na porta. As unhas dele ficaram na borracha.']]},
+ {g:'amora',saco:true,t:[['','"AMORA". Estava prenha.']]},
+ {g:'feijao',saco:true,t:[['','"FEIJÃO". Ainda está mole. Foi ontem. Ele dormiu em cima de você pra te esquentar.']]},
+ {g:'homem',t:[['','Pelo vidro dá pra ver o homem. Ele lava as mãos. Assobia. Não é um monstro.'],['','É só um homem. Amanhã as crianças vão dar bom-dia pra ele.']]}],
+ fim:[['mimi','A porta. É a porta.']]}
+];
+const FINAIS={
+ dormir:['Você fecha os olhos.','O frio para de doer. É assim que ele faz: no fim, parece calor.','Baunilha. Sol. O Pipoca, a Nina, o Tobias, a Amora, o Feijão. Todos te esperando no jardim.','De manhã, o caminhão tocou a musiquinha. Fez fila.','FINAL 1 DE 3: SABOR DO DIA'],
+ sozinha:['Você arranha até não ter mais unha.','A porta abre. Luz. Uma mão quente.','"Ainda está viva?", ele diz. Sem raiva. Como quem acha uma luz acesa.','A porta fecha.','Lá fora, alguém achou que ouviu um miado. Aumentou a televisão.','FINAL 2 DE 3: NINGUÉM OUVIU'],
+ salva:['Você arranha. E os cinco guizos no seu pescoço tocam juntos.','Pipoca. Nina. Tobias. Amora. Feijão. Cinco vozes que ele esqueceu de calar.','Do outro lado da parede, uma vizinha desliga a televisão. E dessa vez, ela vai olhar.','Vidro quebrado. Sirene. Um cobertor. Contaram trinta e um sacos. Só um deles respirava.','Hoje você tem uma janela, uma tigela e uma orelha a menos. É uma casa de verdade.','No verão, quando a musiquinha passa na rua, você se esconde embaixo da cama. Alguém deita no chão do seu lado, e espera com você.','FINAL 3 DE 3: CINCO GUIZOS']
+};

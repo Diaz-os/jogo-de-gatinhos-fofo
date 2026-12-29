@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Sorvetinho da Mimi</title>
+<meta name="claude:search" content="Jogo de plataforma em português com uma gatinha que coleta sorvetes por doze fases. Começa em tons pastel e fofo e aos poucos vira terror psicológico. Joga-se com teclado ou toque, tem guizos escondidos e três finais. 16+.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+</head><body>
+<canvas id="tela" aria-label="Área do jogo"></canvas>
+<div id="topo"><button id="btSom" aria-label="Ligar ou desligar o som">Som</button><button id="btPausa" aria-label="Pausar">Pausa</button></div>
+<div id="toque"><div><button id="tE" aria-label="Esquerda">◀</button><button id="tD" aria-label="Direita">▶</button></div><button id="tP" aria-label="Pular">Pular</button></div>
+<div id="fala" hidden><canvas id="retrato" width="176" height="176"></canvas><div><b id="quem"></b><p id="texto"></p><small>Espaço ou toque para continuar</small></div></div>
+<div id="painel"></div>
+<script src="js/dados.js"></script>
+<script src="js/som.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/jogo.js"></script>
+</body></html>
